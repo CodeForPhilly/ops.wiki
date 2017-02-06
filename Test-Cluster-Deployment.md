@@ -65,28 +65,28 @@ modprobe zfs
 echo zfs > /etc/modules-load.d/zfs.conf
 ```
 
- Create ZFS pool for container volumes
+(3) Create ZFS pool for container volumes
  - If necessary, create a raw disk image file to use as the zpool block device
 
 ```
 zpool create container-volumes /dev/sdX
 ```
 
-(3) Enable and start the NFS server
+(4) Enable and start the NFS server
 
 ```
 systemctl enable nfs-server
 systemctl start nfs-server
 ```
 
-(4) Create and share ZFS volumes to be exported for containers
+(5) Create and share ZFS volumes to be exported for containers
  - Replace 192.168.0.0/16 with the network your kubernetes workers will be connecting to the NFS server from
 ```
 zfs create -o quota=5GB -o sharenfs='rw=192.168.0.0/16' container-volumes/nginx-configs
 zfs share -a
 ```
 
-(5) Verify the volumes are being shared
+(6) Verify the volumes are being shared
 
 ```
 showmount -e localhost
