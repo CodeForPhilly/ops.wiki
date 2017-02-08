@@ -26,6 +26,12 @@ The process described in this document performs Kubernetes master server deploym
 
 Like master servers, the process for deployment of Kubernetes node servers covered by this document utilizes [the ansible playbooks provided by kubernetes](https://github.com/kubernetes/contrib/tree/master/ansible), and as such, is deployed on top of a running Fedora server.
 
+#### Post-deployment considerations ####
+
+##### SELinux #####
+
+By default, containers in the kube-system namespace (and possibly any container using external volumes) will be unable to start due to SELinux permissions on their external volumes. The way this was handled on the testing cluster was to simply `setenforce 0`, but this should be highly discouraged in production.
+
 ### NFS storage server
 
 The NFS storage server deployment process described by this document is performed manually. The server is provisioned on top of the OpenSUSE Leap 42.2 distribution for ease of access to ZFS kernel modules and utilities
