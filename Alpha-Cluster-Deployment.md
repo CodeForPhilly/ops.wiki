@@ -40,7 +40,7 @@ in order to enable private network communication
 
 # Base system deployment
 
-## kubmaster01, kubvol01, kubvol02
+## kubmaster01, kubnode01, kubnode02
 
 All three of these machines are deployed as Fedora 25 instances
 
