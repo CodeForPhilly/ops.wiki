@@ -82,3 +82,35 @@ desired hostname of the machine being configured.
   setenforce 0
 )
 ```
+
+## kubnode01
+
+This machine is deployed as an openSUSE Leap 42.2 instance
+
+### Post-deployment configuration
+
+1. Set the system hostname
+2. Disable password logins for the root user
+3. Apply the shared cluster configurations
+   - hosts file
+4. Install `man` command (don't ask me why it's not there to start with...
+ or why it depends on 30 f'ing packages)
+5. Install [netdata](https://github.com/firehol/netdata) for node monitoring
+6. Lockdown public firewall
+7. Open firewall to private network
+
+```
+(
+  set -e
+  hostnamectl set-hostname ${host?}
+  sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
+  systemctl restart sshd
+  zypper in -y git-core
+  git clone git@github.com:CodeForPhilly/ops.git /opt/ops
+  rm -f /etc/hosts && ln -s /opt/ops/kubernetes/alpha-cluster/hosts /etc/hosts
+  zypper in -y man
+  curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm -f /tmp/kickstart.sh
+  git clone https://github.com/firehol/netdata.git --depth=1
+  ( cd netdata && ./netdata-installer.sh --install /opt )
+)
+```
