@@ -48,20 +48,25 @@ All three of these machines are deployed as Fedora 25 instances
 
 1. Set the system hostname
 2. Disable password logins for the root user
-3. Install [netdata](https://github.com/firehol/netdata) for node monitoring
-4. Open firewall port for netdata
-5. Apply shared cluster configurations
+3. Apply shared cluster configurations
    - hosts file
+4. Install [netdata](https://github.com/firehol/netdata) for node monitoring
+5. Open firewall port for netdata
+6. Secure public ports
+7. Allow private network traffic
 
 ```
 hostnamectl set-hostname $host
 sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
 systemctl restart sshd
+git clone git@github.com:CodeForPhilly/ops.git /opt/ops
+rm /etc/hosts && ln -s /opt/ops/kubernetes/alpha-cluster/hosts /etc/hosts
 curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm /tmp/kickstart.sh
 git clone https://github.com/firehol/netdata.git --depth=1
 ( cd netdata && ./netdata-installer.sh --install /opt )
-firewallctl zone '' add -p port 19999/tcp
+firewallctl zone '' -p add port 19999/tcp
+firewallctl zone '' -p remove service cockpit
+firewallctl zone internal -p add source 192.168.0.0/16
+firewall-cmd --permanent --zone=internal --set-target=ACCEPT  # for some inexplicable reason, this version of firewallctl does not provide a way to do this
 firewallctl reload
-git clone git@github.com:CodeForPhilly/ops.git /opt/ops
-rm /etc/hosts && ln -s /opt/ops/kubernetes/alpha-cluster/hosts /etc/hosts
 ```
