@@ -54,6 +54,7 @@ All three of these machines are deployed as Fedora 25 instances
 5. Open firewall port for netdata
 6. Secure public ports
 7. Allow private network traffic
+8. Disable SELinux
 
 ```
 hostnamectl set-hostname $host
@@ -69,4 +70,5 @@ firewallctl zone '' -p remove service cockpit
 firewallctl zone internal -p add source 192.168.0.0/16
 firewall-cmd --permanent --zone=internal --set-target=ACCEPT  # for some inexplicable reason, this version of firewallctl does not provide a way to do this
 firewallctl reload
+setenforce 0
 ```
