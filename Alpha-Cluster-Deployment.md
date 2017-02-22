@@ -46,10 +46,6 @@ All three of these machines are deployed as Fedora 25 instances
 
 ### Post-deployment configuration
 
-These steps assume you are connected to the server being configured using SSH
-agent forwarding,(`ssh -A $host`) and that the SSH key being forwarded is associated with a
-GitHub account.
-
 1. Set the system hostname
 2. Disable password logins for the root user
 3. Apply shared cluster configurations
@@ -60,10 +56,15 @@ GitHub account.
 7. Allow private network traffic
 8. Disable SELinux
 
+These steps assume you are connected to the server being configured using SSH
+agent forwarding,(`ssh -A $host`) and that the SSH key being forwarded is associated with a
+GitHub account. They further assume that a `host` variable has been set to the
+desired hostname of the machine being configured.
+
 ```
 (
   set -e
-  hostnamectl set-hostname $host
+  hostnamectl set-hostname ${host?}
   sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
   systemctl restart sshd
   dnf -y install git-core
