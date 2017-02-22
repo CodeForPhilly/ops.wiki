@@ -58,9 +58,10 @@ All three of these machines are deployed as Fedora 25 instances
 
 These steps assume you are connected to the server being configured using SSH
 agent forwarding,(`ssh -A $host`) and that the SSH key being forwarded is associated with a
-GitHub account. They further assume that a `host` variable has been set to the
-desired hostname of the machine being configured.
+GitHub account.
 
+Before copy/pasting, set shell variable:
+- `host`: desired machine hostname
 ```
 (
   set -e
@@ -125,6 +126,10 @@ This machine is deployed as an openSUSE Leap 42.2 instance
 
 # Cluster provisioning
 
+These instruction presume that the workstation from which the administrator
+is working has been appropriately configured with the necessary
+[workstation resources](https://github.com/CodeForPhilly/ops/tree/master/kubernetes/alpha-cluster/workstation-resources).
+
 ## kubnode01
 
 1. Install ZFS and NFS
@@ -186,9 +191,9 @@ The specific steps to creating new container volumes are as follows:
 2. Create purpose-specific subvolume
 
 Before copy/pasting, set shell variables:
-- `container_name`
-- `volume_name`
-- `quota_size`
+- `container_name`: Name of container volumes belong to
+- `volume_name`: Name of specific volume being created
+- `quota_size`: A quota for the volume; e.g., `5GB`, `512MB`, etc
 ```
 (
   set -e
