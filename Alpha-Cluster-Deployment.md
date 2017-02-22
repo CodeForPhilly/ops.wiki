@@ -46,6 +46,10 @@ All three of these machines are deployed as Fedora 25 instances
 
 ### Post-deployment configuration
 
+These steps assume you are connected to the server being configured using SSH
+agent forwarding,(`ssh -A $host`) and that the SSH key being forwarded is associated with a
+GitHub account.
+
 1. Set the system hostname
 2. Disable password logins for the root user
 3. Apply shared cluster configurations
@@ -60,9 +64,10 @@ All three of these machines are deployed as Fedora 25 instances
 hostnamectl set-hostname $host
 sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
 systemctl restart sshd
+dnf -y install git-core
 git clone git@github.com:CodeForPhilly/ops.git /opt/ops
-rm /etc/hosts && ln -s /opt/ops/kubernetes/alpha-cluster/hosts /etc/hosts
-curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm /tmp/kickstart.sh
+rm -f /etc/hosts && ln -s /opt/ops/kubernetes/alpha-cluster/hosts /etc/hosts
+curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm -f /tmp/kickstart.sh
 git clone https://github.com/firehol/netdata.git --depth=1
 ( cd netdata && ./netdata-installer.sh --install /opt )
 firewallctl zone '' -p add port 19999/tcp
@@ -70,5 +75,6 @@ firewallctl zone '' -p remove service cockpit
 firewallctl zone internal -p add source 192.168.0.0/16
 firewall-cmd --permanent --zone=internal --set-target=ACCEPT  # for some inexplicable reason, this version of firewallctl does not provide a way to do this
 firewallctl reload
+sed -i 's/SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config
 setenforce 0
 ```
