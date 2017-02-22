@@ -112,5 +112,13 @@ This machine is deployed as an openSUSE Leap 42.2 instance
   curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm -f /tmp/kickstart.sh
   git clone https://github.com/firehol/netdata.git --depth=1
   ( cd netdata && ./netdata-installer.sh --install /opt )
+  zypper in -y firewalld
+  systemctl start firewalld
+  systemctl enable firewalld
+  firewallctl zone '' -p add interface eth0
+  firewallctl zone '' -p add port 19999/tcp
+  firewallctl zone internal -p add source 192.168.0.0/16
+  firewall-cmd --permanent --zone=internal --set-target=ACCEPT
+  firewallctl reload
 )
 ```
