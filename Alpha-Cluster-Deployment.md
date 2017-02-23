@@ -136,6 +136,34 @@ These instruction presume that the workstation from which the administrator
 is working has been appropriately configured with the necessary
 [workstation resources](https://github.com/CodeForPhilly/ops/tree/master/kubernetes/alpha-cluster/workstation-resources).
 
+## kubmaster01, kubnode01, kubnode02
+
+These nodes are deployed using the [kubernetes contrib ansible playbooks](https://github.com/kubernetes/contrib).
+The python environment from which ansible is run will require the python-netaddr
+module in order to use the playbooks.
+
+Once the dependencies are satisfied, the following steps will provision the
+kubernetes nodes and master:
+
+1. Apply cluster configuration data to ansible playbooks
+2. Run ansible playbooks
+3. Open API port on master for remote use of kubectl
+
+Before copy/pasting, set shell variables:
+- `repo_contrib`: path to kubernetes contrib repo
+- `repo_ops`: path to the ops repo
+```
+(
+  set -e
+  cp "${repo_ops?}/kubernetes/alpha-cluster/kubernetes-contrib.patch" "${repo_contrib?}/kubernetes-contrib.patch"
+  cd "${repo_contrib?}"
+  git apply kubernetes-contrib.patch
+  cd ansible/scripts
+  ./deploy-cluster.sh
+  ssh root@kubmaster01 'firewallctl zone "" -p add service https && firewallctl reload'
+)
+```
+
 ## kubvol01
 
 1. Install ZFS and NFS
