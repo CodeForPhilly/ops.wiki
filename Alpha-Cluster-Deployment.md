@@ -225,7 +225,7 @@ configure a nginx container whose sole job is to redirect all incoming HTTP
 requests to a matching HTTPS request and route all HTTP traffic for the application
 to this container
 
-## Share infrastructure and secrets management
+## Shared infrastructure and secrets management
 
 There is some shared infrastructure which it would be in our interest to deploy
 (e.g., shared databases). Project-specific access to such shared resources would
