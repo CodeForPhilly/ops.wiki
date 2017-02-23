@@ -87,7 +87,7 @@ Before copy/pasting, set shell variable:
 )
 ```
 
-## kubnode01
+## kubvol01
 
 This machine is deployed as an openSUSE Leap 42.2 instance
 
@@ -136,7 +136,7 @@ These instruction presume that the workstation from which the administrator
 is working has been appropriately configured with the necessary
 [workstation resources](https://github.com/CodeForPhilly/ops/tree/master/kubernetes/alpha-cluster/workstation-resources).
 
-## kubnode01
+## kubvol01
 
 1. Install ZFS and NFS
 2. Load ZFS kernel module
