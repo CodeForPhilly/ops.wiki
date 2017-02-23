@@ -21,6 +21,33 @@ From within the ops repo directory:
 )
 ```
 
+# Access cluster services via kubectl
+
+The alpha cluster runs several services, including web accessible resources
+such as kibana and grafana. Access to these resources must be proxied through
+the kubernetes master using kubectl. The steps to access a service are as
+follows, and access to the kibana dashboard is used in the example.
+
+1. Acquire proxy information for cluster services
+2. Open proxy to kubernetes master
+3. Access resource via HTTP proxy
+
+Note: This example is illustrative, and is no good for copy/paste
+```
+$ kubectl cluster-info
+Kubernetes master is running at https://kubmaster01:443
+Elasticsearch is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/elasticsearch-logging
+Heapster is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/heapster
+Kibana is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/kibana-logging
+KubeDNS is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/kube-dns
+Grafana is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/monitoring-grafana
+InfluxDB is running at https://kubmaster01:443/api/v1/proxy/namespaces/kube-system/services/monitoring-influxdb
+# This command will block until you send SIGINT
+$ kubectl proxy
+Starting to serve on 127.0.0.1:8001
+# Now you would access http://127.0.0.1/api/v1/proxy/namespaces/kube-system/services/kibana-logging from your browser
+```
+
 # Create and expose container volume
 
 Creating and exposing new volumes for use by containers is a two step process:
@@ -67,3 +94,7 @@ Before copy/pasting, set shell variables:
   zfs create -o quota=${quota_size?} -o compression=lz4 -o sharenfs=on "kubvols/${container_name?}/${volume_name?}"
 )
 ```
+
+## Create PersistentVolume resource
+
+TODO
