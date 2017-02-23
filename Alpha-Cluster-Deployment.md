@@ -189,6 +189,29 @@ Before copy/pasting, set shell variables:
 
 # Administrative tasks
 
+## Configure kubectl on workstation
+
+The cluster can be managed entirely from a local workstation using the kubectl
+command. These instructions assume kubectl [has already been installed](https://kubernetes.io/docs/user-guide/prereqs/#install-kubectl-binary-via-curl)
+on the workstation in question.
+
+The steps to use the shared kubectl configuration are as follows:
+
+1. Decrypt kubectl configuration
+2. Place decrypted configuration in kubectl config directory
+3. Verify kubectl can connect to the cluster
+
+From within the ops repo directory:
+```
+(
+  set -e
+  gpg -do kubectl.kubeconfig kubernetes/alpha-cluster/workstation-resources/kubectl.kubeconfig.asc
+  test -e ~/.kube || mkdir ~/.kube
+  mv -i kubectl.kubeconfig ~/.kube/config
+  kubectl get nodes
+)
+```
+
 ## Create and expose container volume
 
 Creating and exposing new volumes for use by containers is a two step process:
