@@ -55,10 +55,6 @@ All three of these machines are deployed as Fedora 25 instances
 7. Allow private network traffic
 8. Disable SELinux
 
-These steps assume you are connected to the server being configured using SSH
-agent forwarding,(`ssh -A $host`) and that the SSH key being forwarded is associated with a
-GitHub account.
-
 Before copy/pasting, set shell variable:
 - `host`: desired machine hostname
 ```
@@ -66,7 +62,7 @@ Before copy/pasting, set shell variable:
   set -e
   hostnamectl set-hostname ${host?}
   dnf -y install git-core
-  git clone git@github.com:CodeForPhilly/ops.git /opt/ops
+  git clone https://github.com/CodeForPhilly/ops.git /opt/ops
   (
     cd /opt/ops
     ln -s kubernetes/alpha-cluster/post-merge .git/hooks/post-merge
@@ -107,7 +103,7 @@ This machine is deployed as an openSUSE Leap 42.2 instance
   set -e
   hostnamectl set-hostname ${host?}
   zypper in -y git-core
-  git clone git@github.com:CodeForPhilly/ops.git /opt/ops
+  git clone https://github.com/CodeForPhilly/ops.git /opt/ops
   (
     cd /opt/ops
     ln -s kubernetes/alpha-cluster/post-merge .git/hooks/post-merge
