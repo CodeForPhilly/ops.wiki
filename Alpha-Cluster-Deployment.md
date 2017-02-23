@@ -151,7 +151,7 @@ Before copy/pasting, set shell variables:
 ```
 (
   set -e
-  cp "${repo_ops?}/kubernetes/alpha-cluster/kubernetes-contrib.patch" "${repo_contrib?}/kubernetes-contrib.patch"
+  cp "${repo_ops?}/kubernetes/alpha-cluster/workstation-resources/kubernetes-contrib.patch" "${repo_contrib?}/kubernetes-contrib.patch"
   cd "${repo_contrib?}"
   git apply kubernetes-contrib.patch
   cd ansible/scripts
