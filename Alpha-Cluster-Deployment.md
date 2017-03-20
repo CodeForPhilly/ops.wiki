@@ -60,26 +60,11 @@ Before copy/pasting, set shell variable:
 ```
 (
   set -e
-  hostnamectl set-hostname ${host?}
-  dnf -y install git-core
+  dnf install -y salt-minion git-core
+  echo "${host?}" > /etc/salt/minion_id
   git clone https://github.com/CodeForPhilly/ops.git /opt/ops
-  (
-    cd /opt/ops
-    ln -s kubernetes/alpha-cluster/post-merge .git/hooks/post-merge
-    .git/hooks/post-merge  
-  )
-  sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
-  systemctl restart sshd
-  curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm -f /tmp/kickstart.sh
-  git clone https://github.com/firehol/netdata.git --depth=1
-  ( cd netdata && ./netdata-installer.sh --install /opt )
-  firewallctl zone '' -p add port 19999/tcp
-  firewallctl zone '' -p remove service cockpit
-  firewallctl zone internal -p add source 192.168.0.0/16
-  firewall-cmd --permanent --zone=internal --set-target=ACCEPT  # for some inexplicable reason, this version of firewallctl does not provide a way to do this
-  firewallctl reload
-  sed -i 's/SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config
-  setenforce 0
+  ln -s /opt/ops/kubernetes/alpha-cluster/salt /srv/salt
+  salt-call --local state.highstate
 )
 ```
 
@@ -98,31 +83,26 @@ This machine is deployed as an openSUSE Leap 42.2 instance
 6. Lockdown public firewall
 7. Open firewall to private network
 
+Before copy/pasting, set shell variable:
+- `host`: desired machine hostname
 ```
 (
   set -e
-  hostnamectl set-hostname ${host?}
-  zypper in -y git-core
+  zypper in -y salt-minion git-core
+  echo "${host?}" > /etc/salt/minion_id
   git clone https://github.com/CodeForPhilly/ops.git /opt/ops
-  (
-    cd /opt/ops
-    ln -s kubernetes/alpha-cluster/post-merge .git/hooks/post-merge
-    .git/hooks/post-merge  
-  )
-  sed -i 's/^PermitRootLogin yes/PermitRootLogin without-password/' /etc/ssh/sshd_config
-  systemctl restart sshd
-  zypper in -y man
-  curl -Ss 'https://raw.githubusercontent.com/firehol/netdata-demo-site/master/install-required-packages.sh' >/tmp/kickstart.sh && bash /tmp/kickstart.sh -i netdata-all && rm -f /tmp/kickstart.sh
-  git clone https://github.com/firehol/netdata.git --depth=1
-  ( cd netdata && ./netdata-installer.sh --install /opt )
-  zypper in -y firewalld
-  systemctl start firewalld
-  systemctl enable firewalld
-  firewallctl zone '' -p add interface eth0
-  firewallctl zone '' -p add port 19999/tcp
-  firewallctl zone internal -p add source 192.168.0.0/16
-  firewall-cmd --permanent --zone=internal --set-target=ACCEPT
-  firewallctl reload
+  ln -s /opt/ops/kubernetes/alpha-cluster/salt /srv/salt
+  mkdir /srv/pillar
+  cat <<EOF > /srv/pillar/top.sls
+base:
+  kub*vol*:
+    - storage
+EOF
+  cat <<EOF > /srv/pillar/storage.sls
+storage:
+  zpool_device: /dev/sdc
+EOF
+  salt-call --local state.highstate
 )
 ```
 
@@ -168,20 +148,7 @@ Before copy/pasting, set shell variables:
 4. Run NFS server
 5. Run ZFS programs
 
-```
-(
-  set -e
-  zypper ar obs://filesystems filesystems
-  zypper in zfs-kmp-default zfs yast2-nfs-server
-  modprobe zfs
-  echo zfs > /etc/modules-load.d/zfs.conf
-  zpool create -f kubvols /dev/sdc
-  systemctl start nfs-server
-  systemctl enable nfs-server
-  systemctl start zfs.target
-  systemctl enable zfs.target
-)
-```
+This provisioning is taken care of as part of the previous salt highstate
 
 # Cluster Services
 
@@ -195,7 +162,7 @@ of services to be stood up in their place.
 
 ## Logging
 
-So long as the docker engine has the json-file logging driver enabled, kubelet will 
+So long as the docker engine has the json-file logging driver enabled, kubelet will
 automatically create symlinks for each container JSON log on the host under /var/log/containers.
 This puts the container logs under a single directory where they can be easily collected.
 
