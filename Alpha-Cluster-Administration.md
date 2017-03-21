@@ -62,4 +62,10 @@ of whichever storage machine will house the volume, then highstate the machine.
 
 ## Create PersistentVolume resource
 
-TODO
+Currently, this step is not automated. Thus for each volume created, the administrator would need to
+manually create a [persistent volume resource](https://kubernetes.io/docs/user-guide/persistent-volumes/) on the
+kubernetes cluster to allow containers to claim the NFS volume.
+
+This step could easily be automated by giving a machine with kubectl access to the cluster (the master
+in the case of the alpha cluster) access to the storage volumes pillar, and having that machine generate
+and create a persistent volume resource for each container volume.
