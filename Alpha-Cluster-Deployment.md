@@ -92,16 +92,7 @@ Before copy/pasting, set shell variable:
   echo "${host?}" > /etc/salt/minion_id
   git clone https://github.com/CodeForPhilly/ops.git /opt/ops
   ln -s /opt/ops/kubernetes/alpha-cluster/salt /srv/salt
-  mkdir /srv/pillar
-  cat <<EOF > /srv/pillar/top.sls
-base:
-  kub*vol*:
-    - storage
-EOF
-  cat <<EOF > /srv/pillar/storage.sls
-storage:
-  zpool_device: /dev/sdc
-EOF
+  ln -s /opt/ops/kubernetes/alpha-cluster/pillar /srv/pillar
   salt-call --local state.highstate
 )
 ```
