@@ -64,6 +64,7 @@ Before copy/pasting, set shell variable:
   echo "${host?}" > /etc/salt/minion_id
   git clone https://github.com/CodeForPhilly/ops.git /opt/ops
   ln -s /opt/ops/kubernetes/alpha-cluster/salt /srv/salt
+  ln -s /opt/ops/kubernetes/alpha-cluster/pillar /srv/pillar
   salt-call --local state.highstate
 )
 ```
