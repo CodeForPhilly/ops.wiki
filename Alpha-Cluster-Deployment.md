@@ -142,50 +142,34 @@ Before copy/pasting, set shell variables:
 
 This provisioning is taken care of as part of the previous salt highstate
 
-# Cluster Services
-
-NOTE: These service packages are currently under design, and have not yet been deployed
-
-The ansible playbook deployment includes several performance monitoring and log collection
-add-ons which run in the kube-system namespace. While these services give good insights
-into how to operate such addons throughout the cluster, they are not configured to
-operate in a manner particularly suited to our purposes. This section describes a set
-of services to be stood up in their place.
+# Cluster services
 
 ## Logging
 
-So long as the docker engine has the json-file logging driver enabled, kubelet will
-automatically create symlinks for each container JSON log on the host under /var/log/containers.
-This puts the container logs under a single directory where they can be easily collected.
+The default logging and monitoring deployed by the ansible playbooks is disabled, and a separate architecture has been deployed in its place. The architecture is as follows:
 
-The included addons use fluentd to collect these logs, which is a good option. The cluster
-should run a fluentd [DaemonSet](https://kubernetes.io/docs/admin/daemons/) whose only role
-is to collect container logs and ship them to a fluentd aggregator service.
+```
+fluentd collectors -- forward --> fluentd aggregator -- GELF --> GrayLog Appliance 
+```
 
-The fluentd aggregator service should receive shipped log data and in turn forward it to
-an elasticsearch instance to be persisted. For simplicity's sake, fluentd should ship to
-elasticsearch using the [logstash format](https://github.com/uken/fluent-plugin-elasticsearch#logstash_format).
+#### Fluentd Collectors
 
-On the elasticsearch instance, a daily [curator](http://curator.readthedocs.io/en/latest/index.html) job
-should be run to clean up old indexes, and to create per-project [filtered aliases](https://www.elastic.co/guide/en/elasticsearch/reference/current/indices-aliases.html#filtered)
-against each new or existing index to provide projects access only to the documents they will need.
+The fluentd collectors are run as a kubernetes daemon set which mount docker log files stored on the system within the container and consume them from there. The role of the collectors is to intake these logs, parse them, and send them to the aggregator.
 
-Log data may be consumed by users through a Grafana interface, in which each filtered alias can be
-provided as a data source to an [organization](http://docs.grafana.org/guides/basic_concepts/#organization),
-members of which can be allowed to freely create and destroy dashboards and analyses against those sources.
+See also:
 
-## Metrics and Monitoring
+- [Image configuration](https://github.com/CodeForPhilly/ops/blob/master/docker/images/fluentd-collector)
+- [Deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/daemonsets/fluentd-collector.yml)
 
-Per-node metrics can be provided through running a privileged [netdata container](https://hub.docker.com/r/titpetric/netdata/)
-as a DaemonSet. These containers can be configured to ship metrics to the fluentd aggregator service
-for eventual persistence in an elasticsearch index (ideally logstash style named indexes as well).
-These metrics would the be viewable via dashboards in Grafana
+#### Fluentd aggregator
 
-Per-application metrics can be provided by shipping directly from the application containers to the
-fluentd aggregator service for eventual persistence in an elasticsearch index. Some thought still needs
-to be given to whether each application would be given its own index, or whether all application
-metrics should be stored in the same index, with per-project access being given by way of filtered aliases.
-Also, should it be undesirable for give application containers the ability to connect directly to the
-fluentd shipper, a separate fluentd instance or something like a [statsd](https://github.com/etsy/statsd)
-service could be setup as an intermediary. These metrics could be added to the per-project organization
-data sources in Grafana
+The fluentd aggregator serves as a single point at which all messages from the collectors are gathered, converted into a message format used by the logging backend, and sent to the logging backend.
+
+See also:
+
+- [Image configuration](https://github.com/CodeForPhilly/ops/tree/master/docker/images/fluentd-aggregator)
+- [Deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/deployments/fluentd-aggregator.yml)
+
+#### Graylog appliance
+
+The graylog server is deployed from the [Openstack appliance image](http://docs.graylog.org/en/2.4/pages/installation/openstack.html) which is converted into a raw image and cloned directly onto the root block device of the server. Each application which feeds logs into Graylog can be assigned its own stream, which users can be granted permissions to.
