@@ -51,7 +51,33 @@ EOF
 
 ## Create storage volume & persistent volume claims
 
-This should only be necessary for projects which need  direct access to filesystem level persistent storage. Otherwise, projects should be encouraged to use a shared database service for storage.
+This should only be necessary for projects which need  direct access to filesystem level persistent storage. Otherwise, projects should be encouraged to use a shared database service for storage. For reference on these steps, see section: [Create and expose container volume](#create-and-expose-container-volume)
+
+## Create secrets
+
+Each project should have a single secrets file (`kubernetes/alpha-cluster/namespaces/${project_name}/secrets.yml` by convention) which contains all credentials and other secrets needing to be exposed to containers. These files should be blackbox encrypted in the git repository. It will generally be desirable to expose these secrets to containers as environment variables.
+
+## Create deployments for each project container
+
+The deployment object file for each container should be stored by convention under `kubernetes/alpha-cluster/namespaces/${project_name}/${container_name}/deployment.yml`.
+
+## Create services for each project container
+
+The service object file for each container should be stored by convention under `kubernetes/alpha-cluster/namespaces/${project_name}/${container_name}/service.yml`.
+
+## Add project to edge routing service
+
+In order to route public traffic to a project container, a nginx configuration needs to be created under `docker/images/openresty-edge/conf.d/${project}-${container}.conf` which routes traffic appropriately.
+
+## Rebuild edge routing container
+
+The edge routing container is currently built locally on each node rather than pulled from a central registry. The container builds are managed by salt. In order to trigger a new build, the container's revision number must first be incremented in the [salt pillar](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/pillar/kubernetes/node.sls#L15). Once that is done, each node must pull down the latest version of the git repository and then be highstated.
+
+## Redeploy edge routing container
+
+Prior to performing this step, all project containers and their respective services must be deployed into the kubernetes cluster. Otherwise, the edge service will fail to start due to being unable to locate the service in question.
+
+To redeploy, the revision number of the container being deployed must be incremented in the [deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/daemonsets/openresty-edge.yml#L15) and the updated resource should be applied to the cluster using `kubectl apply -f kubernetes/alpha-cluster/namespaces/kube-system/daemonsets/openresty-edge.yml`
 
 # Access cluster services via kubectl
 
