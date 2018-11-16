@@ -21,6 +21,38 @@ From within the ops repo directory:
 )
 ```
 
+# Deploy a new project to the cluster
+
+These steps assume that the project being deployed is already published to a container registry which can be reached by the cluster nodes. The high level process is as follows:
+
+1. Create project namespace
+2. Create storage volumes and persistent volume claims, if needed
+3. Create secrets
+4. Create deployments for each project container
+5. Create services for each deployment
+6. Add project to edge routing service
+7. Rebuild edge routing container
+8. Redeploy edge routing container
+
+An example of the full end-to-end process can be referred to from the [Yadaguru project deployment](https://github.com/CodeForPhilly/ops/pull/26/files)
+
+## Create project namespace
+
+By convention, each project should have its own namespace on the kubernetes cluster, and all of its related kubernetes object files should be stored in a directory which shares the name of that namespace located at `kubernetes/alpha-cluster/namespaces/${project_name}`. The kubernetes object used to initialize the namespace should be located at `kubernetes/alpha-cluster/namespaces/${project_name}/init.yml` and can be as simple as the following:
+
+```
+cat <<EOF > kubernetes/alpha-cluster/namespaces/${project_name?}/init.yml
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ${project_name?}
+EOF
+```
+
+## Create storage volume & persistent volume claims
+
+This should only be necessary for projects which need  direct access to filesystem level persistent storage. Otherwise, projects should be encouraged to use a shared database service for storage.
+
 # Access cluster services via kubectl
 
 The alpha cluster runs several services, including web accessible resources
