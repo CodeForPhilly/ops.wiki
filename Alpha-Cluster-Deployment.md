@@ -169,7 +169,31 @@ See also:
 
 - [Image configuration](https://github.com/CodeForPhilly/ops/tree/master/docker/images/fluentd-aggregator)
 - [Deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/deployments/fluentd-aggregator.yml)
+- [Storage configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/pillar/storage/init.sls#L4-L10)
+- [Persistent Volume Claim configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/persistentvolumeclaims/fluentd-aggregator-buffer.yml)
 
 #### Graylog appliance
 
 The graylog server is deployed from the [Openstack appliance image](http://docs.graylog.org/en/2.4/pages/installation/openstack.html) which is converted into a raw image and cloned directly onto the root block device of the server. Each application which feeds logs into Graylog can be assigned its own stream, which users can be granted permissions to.
+
+## Postgres Database
+
+There is a PostgreSQL container deployed into the cluster which is available for shared use by all applications.
+
+See also:
+
+- [Image configuration](https://github.com/CodeForPhilly/ops/tree/master/docker/images/postgres-shared)
+- [Deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/default/deployments/postgres-shared.yml)
+- [Storage configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/pillar/storage/init.sls#L11-L18)
+- Persistent Volume Claim configurations:
+  * https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/default/persistent-volume-claims/postgres-shared-data.yml
+  * https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/default/persistent-volume-claims/postgres-shared-userdata.yml
+
+## Edge traffic router
+
+The edge traffic router layer is handled by a daemon set which runs an OpenResty container on each node. These containers claim ports 80 and 443 on the node and forward public traffic to the appropriate container within the cluster.
+
+See also:
+
+- [Image configuration](https://github.com/CodeForPhilly/ops/tree/master/docker/images/openresty-edge)
+- [Deployment configuration](https://github.com/CodeForPhilly/ops/blob/master/kubernetes/alpha-cluster/namespaces/kube-system/daemonsets/openresty-edge.yml)
