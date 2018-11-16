@@ -73,3 +73,42 @@ to create and update these resources.
   salt-call --local state.highstate
 )
 ```
+
+# Managing Secrets
+
+## In git
+
+The secrets in the ops git repository are encrypted to the GPG keys of all admin users. This process is simplified through the use of (Blackbox)[https://github.com/StackExchange/blackbox] to manage encryption/decryption, and maintain the keyring of keys to encrypt secrets to.
+
+## Exposing to projects
+
+Project secrets (e.g., database credentials) are stored in the git repository as encrypted [kubernetes API secrets](https://kubernetes.io/docs/concepts/configuration/secret/). Loading these from the repository into the kubernetes master can easily be done using blackbox and kubectl, e.g.:
+
+```
+blackbox_cat kubernetes/alpha-cluster/namespaces/${namespace?}/secrets.yml | kubectl create -f -
+```
+
+# Cluster services
+
+## Postgres Database
+
+The most common action to be performed on the Postgres database will be to add new users. The container has a script builtin which will add new users as needed from a list maintained on a storage volume in the container. The process of adding a new user is illustrated in the example below.
+
+variables:
+
+- `postgres_pod`: get from `kubectl get pod`
+- `user`: Postgres DB username
+- `passwd`: Postgres user password
+- `project`: Project name
+
+```
+# enter the postgres container
+kubectl exec -ti ${postgres_pod?}
+# configure new user & db
+printf '%s\t%s\n' ${user?} ${passwd?} > /userdata/${project?}.txt
+/bin/sh /docker-entrypoint-initdb.d/create-databases.sh
+```
+
+## GrayLog
+
+Each project is deployed into its own kubernetes namespace which makes its log messages distinguishable within Graylog by the message tags. All log messages from a project should be assigned to a dedicated stream to allow users for that project access exclusively to that message stream.
