@@ -1,5 +1,7 @@
 # Test Cluster Architecture
 
+**THIS DOCUMENT IS DEPRECATED, SEE [Alpha Cluster Deployment](Alpha-Cluster-Deployment)**
+
 This document describes an architecture and deployment procedure for a kubernetes cluster which can be used for testing purposes
 
 ## Overview
