@@ -1,8 +1,8 @@
 ## CivCloud
 
-### Architecture
+### System Architecture
 
-- [System Entities](CivCloud%3A-Entities)
+- [Entities](CivCloud%3A-Entities)
 - [Subsystems](CivCloud%3A-Subsystems)
 
 ### Operations
