@@ -1,6 +1,6 @@
-Documents describing the CivCloud implementation
+Documents describing the CivCloud platform
 
-- [Getting Started](civcloud/Getting-Started)
-- [System Entities](civcloud/Entities)
-- [Subsystems](civcloud/Subsystems)
-- [Versions & Roadmap](civcloud/Roadmap)
+- [Getting Started](CivCloud/Getting-Started)
+- [System Entities](CivCloud/Entities)
+- [Subsystems](CivCloud/Subsystems)
+- [Versions & Roadmap](CivCloud/Roadmap)
