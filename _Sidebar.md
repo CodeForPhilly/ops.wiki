@@ -9,7 +9,7 @@
 ### Operations
 
 - [Getting Started](CivCloud%3A-Getting-Started)
-- [Deploying a Project](CivCloud%3A-Onboarding-a-New-Project)
+- [Deploying a Project](CivCloud%3A-Deploying-a-Project)
 - [Provisioning a New Node](CivCloud%3A-Provisioning-a-New-Node)
 
 ### Development
