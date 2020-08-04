@@ -1,1 +1,0 @@
-Documents describing the Cloud Platform implementation
