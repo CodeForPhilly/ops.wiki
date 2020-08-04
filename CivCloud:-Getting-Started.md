@@ -1,6 +1,6 @@
 # Workspace
 
-The workspace is a common execution environment which provides all of the binaries needed to operate the CivCloud platform. It is packaged as a [Habitat](habitat.sh) package (codeforphilly/ops-console).
+The workspace is a common execution environment which provides all of the binaries needed to operate the CivCloud platform. It is defined as a [Habitat](habitat.sh) package ([habitat/ops-console](https://github.com/CodeForPhilly/ops/tree/civcloud/habitat/ops-console)).
 
 ## Requirements
 
