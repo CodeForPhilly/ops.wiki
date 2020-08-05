@@ -44,7 +44,7 @@ The only current backend implementation is "Docker". "Kubernetes" probably plann
 
 ## Project Deployments
 
-Each Cloud Site can have multiple Project Deployment entities for the same project (e.g., deploying one project to multiple nodes in the same site)
+Each Cloud Site can have multiple Project Deployment entities for the same project (e.g., deploying the same project to multiple nodes in the same site)
 
 |**property** | **description**|
 |-------------|----------------|
