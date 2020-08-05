@@ -18,7 +18,7 @@ cd $OPS_REPO_DIR/ansible
 ../script/console ansible-playbook project-intake.yml
 ```
 
-This will clone the project locally into the ansible/projects/[PROJECT_NAME]/repo directory, consume the specified docker-compose file ([sample annotate docker-compose.yml](https://github.com/lottspot/prevention-point/blob/platform-testing/docker-compose.yml)), and produce project resource definitions in ansible/projects/[PROJECT_NAME]/resources.
+This will clone the project locally into the ansible/projects/[PROJECT_NAME]/repo directory, consume the specified docker-compose file ([sample annotated docker-compose.yml](https://github.com/lottspot/prevention-point/blob/platform-testing/docker-compose.yml)), and produce project resource definitions in ansible/projects/[PROJECT_NAME]/resources.
 
 Once `project-intake.yml` has executed, the next step is to configure placement information for the project, including which node to place the project on and how many replicas of each service to deploy on the node.
 
