@@ -7,7 +7,7 @@ The Ingest Subsystem is responsible for taking input from end users and from adm
 ### Input sources
 
 1. **Project Resources**: These are sourced from an annotated docker-compose file.
-2. **Clout Sites**: These are not fully implemented; their function at the time of this release is fulfilled by administrator specified Ansible inventory variables.
+2. **Cloud Sites**: These are not fully implemented; their function at the time of this release is fulfilled by administrator specified Ansible inventory variables.
 
 ### Canonical Playbooks
 
