@@ -15,7 +15,7 @@ The Linode created should adhere to the following requirements & conventions (al
 
 # Standard Build
 
-Once the Linode is provisioned, add it to the [preprod inventory file](https://github.com/CodeForPhilly/ops/blob/civcloud/ansible/inventory/preprod), ensuring to specify the IP address via the `ansible_host` variabled.
+Once the Linode is provisioned, add it to the [preprod inventory file](https://github.com/CodeForPhilly/ops/blob/civcloud/ansible/inventory/preprod), ensuring to specify the IP address via the `ansible_host` variable.
 
 ```
 # ansible/inventory/preprod
